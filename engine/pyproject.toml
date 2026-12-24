@@ -7,5 +7,3 @@ name = "apex-engine"
 version = "1.0.0"
 description = "APEX EXCHANGE C++20 Limit Order Book & Price-Time Priority Matching Engine"
 requires-python = ">=3.10"
-[tool.vercel]
-entrypoint = "main.py"
