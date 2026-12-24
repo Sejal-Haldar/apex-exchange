@@ -1,0 +1,761 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX EXCHANGE — Trading Terminal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#07090D',
+        'on-canvas': '#DFE2EB',
+        'surface': '#0D1117',
+        'on-surface': '#DFE2EB',
+        'surface-elevated': '#151B24',
+        'on-surface-elevated': '#EEF0F9',
+        'on-surface-variant': '#8D9199',
+        'on-surface-muted': '#73777F',
+        'border': '#1F2937',
+        'border-subtle': '#2D3137',
+        'primary': '#00B8D9',
+        'on-primary': '#07090D',
+        'primary-container': '#003641',
+        'on-primary-container': '#48D7F9',
+        'bull': '#00C875',
+        'on-bull': '#07090D',
+        'bull-container': '#00210F',
+        'on-bull-container': '#3BE18B',
+        'bear': '#F23645',
+        'on-bear': '#07090D',
+        'bear-container': '#410007',
+        'on-bear-container': '#FF8887',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '3px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '12px',
+      },
+      fontFamily: {
+        'kpi': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'kpi-md': ['16px', { lineHeight: '20px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-focus': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-focus': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-focus': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent 44px Top Bar (Shell Parity) -->
+    <header class="h-11 shrink-0 bg-surface border-b border-border px-gutter-md flex items-center justify-between gap-gutter-lg z-20">
+      <div class="flex items-center gap-gutter-md">
+        <a href="#overview" class="flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+            <rect x="1" y="1" width="18" height="18" rx="2" stroke="#00B8D9" stroke-width="1.5"></rect>
+            <path d="M5 14L9 6L12 11L15 6" stroke="#00C875" stroke-width="1.5" stroke-linecap="square"></path>
+          </svg>
+          <span class="font-headline text-title-sm tracking-wider text-on-surface uppercase" data-design-text-token="title-sm">APEX EXCHANGE</span>
+        </a>
+        <span class="h-4 w-px bg-border" aria-hidden="true"></span>
+        <span class="font-label text-label-xs text-on-surface-variant hidden xl:inline" data-design-text-token="label-xs">Precision Trading. Engineered Performance.</span>
+      </div>
+
+      <div class="flex-1 max-w-md">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full h-7 px-gutter-sm rounded-sm bg-surface-elevated border border-border flex items-center justify-between gap-gutter-sm text-on-surface-variant hover:border-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">search</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Search ticker, ISIN, or command...</span>
+          </span>
+          <kbd class="px-1.5 py-0.5 rounded-sm bg-canvas border border-border font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">⌘K</kbd>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <span data-component-id="badge-market-open" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-bull-container text-on-bull-container border border-bull/30 font-mono text-mono-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-bull" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs">MARKET OPEN • 1.8ms</span>
+        </span>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]">notifications</span>
+          <span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+        </button>
+
+        <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-border">
+          <div class="w-6 h-6 rounded-sm bg-primary-container border border-primary/40 flex items-center justify-center">
+            <span class="font-mono text-mono-xs text-on-primary-container" data-design-text-token="mono-xs">T4</span>
+          </div>
+          <span class="font-mono text-mono-xs text-on-surface" data-design-text-token="mono-xs">TRADER-04</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Shell: Collapsed 56px Icon Sidebar + 3-Panel Workstation -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Collapsed 56px Icon Sidebar (Trade Active) -->
+      <aside style="width: 56px;" class="shrink-0 bg-surface border-r border-border flex flex-col items-center justify-between py-gutter-sm">
+        <nav aria-label="Primary Terminal Navigation" class="w-full flex flex-col items-center gap-1">
+          <a href="#overview" title="Overview" aria-label="Overview" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+          </a>
+          <a href="#markets" title="Markets" aria-label="Markets" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">candlestick_chart</span>
+          </a>
+          <a href="#trade" title="Trade" aria-label="Trade" aria-current="page" class="w-full h-9 flex items-center justify-center border-l-2 border-primary bg-surface-elevated text-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swap_vert</span>
+          </a>
+          <a href="#order-book" title="Order Book" aria-label="Order Book" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          </a>
+          <a href="#my-orders" title="My Orders" aria-label="My Orders" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+          </a>
+          <a href="#trade-history" title="Trade History" aria-label="Trade History" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+          </a>
+          <a href="#portfolio" title="Portfolio" aria-label="Portfolio" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+          </a>
+          <a href="#analytics" title="Analytics" aria-label="Analytics" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+          </a>
+          <a href="#settings" title="Settings" aria-label="Settings" class="w-full h-9 flex items-center justify-center border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          </a>
+        </nav>
+
+        <div class="w-full flex flex-col items-center pt-gutter-sm border-t border-border">
+          <span class="w-2 h-2 rounded-full bg-bull" title="FIX 4.4 Live" aria-label="FIX 4.4 Live"></span>
+        </div>
+      </aside>
+
+      <!-- Zero-Scroll Workstation Grid with 4px Dark Gutters -->
+      <main class="flex-1 min-w-0 p-gutter-xs flex flex-col lg:flex-row gap-gutter-xs bg-canvas">
+
+        <!-- Left Panel (260px): Search Bar + Compact Watchlist -->
+        <section aria-label="Watchlist Panel" style="width: 260px;" class="shrink-0 bg-surface border border-border rounded-sm flex flex-col">
+          <div class="p-gutter-sm border-b border-border">
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[15px] text-on-surface-variant absolute left-2 pointer-events-none" aria-hidden="true">search</span>
+              <input type="text" id="watchlist-search" aria-label="Filter watchlist" placeholder="Filter ticker..." class="w-full h-7 pl-7 pr-2 rounded-sm bg-surface-elevated border border-border font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </div>
+
+          <div class="px-gutter-sm py-1.5 border-b border-border bg-surface-elevated flex items-center justify-between">
+            <span class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Ticker</span>
+            <span class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Last / Chg%</span>
+          </div>
+
+          <div class="flex-1 divide-y divide-border overflow-y-auto">
+            <!-- AAPL Selected with Cyan Border -->
+            <button type="button" class="w-full px-gutter-sm py-2 bg-surface-elevated border border-primary rounded-sm flex items-center justify-between text-left">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">AAPL</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Apple Inc.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$234.10</span>
+                <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">+1.18%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">NVDA</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">NVIDIA Corp.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$138.45</span>
+                <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">+2.14%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">MSFT</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Microsoft Corp.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$438.12</span>
+                <span class="font-mono text-mono-xs text-bear" data-design-text-token="mono-xs">-0.50%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">AMZN</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Amazon.com</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$224.80</span>
+                <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">+0.84%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">GOOGL</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Alphabet Inc.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$194.25</span>
+                <span class="font-mono text-mono-xs text-bear" data-design-text-token="mono-xs">-0.32%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">META</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Meta Platforms</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$602.40</span>
+                <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">+1.42%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">TSLA</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tesla Inc.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">$421.65</span>
+                <span class="font-mono text-mono-xs text-bear" data-design-text-token="mono-xs">-1.15%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">RELIANCE</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Reliance Ind.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">₹1,248.60</span>
+                <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">+1.15%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">TCS</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tata Consultancy</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">₹4,162.30</span>
+                <span class="font-mono text-mono-xs text-bear" data-design-text-token="mono-xs">-0.44%</span>
+              </div>
+            </button>
+
+            <button type="button" class="w-full px-gutter-sm py-2 hover:bg-surface-elevated flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">HDFCBANK</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">HDFC Bank Ltd.</span>
+              </div>
+              <div class="flex flex-col items-end tabular-nums">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">₹1,794.55</span>
+                <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">+1.25%</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Central Panel (flex-1): Top Ticker Header + 65% Chart + 35% Tabbed Blotter -->
+        <section aria-label="Chart and Order Blotter" class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+
+          <!-- Upper 65%: Ticker Header + Candlestick Chart -->
+          <div class="bg-surface border border-border rounded-sm flex flex-col" style="flex: 65 1 0%;">
+            <!-- Ticker Header Bar -->
+            <header class="px-gutter-md py-2 border-b border-border flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex items-baseline gap-gutter-md flex-wrap">
+                <div class="flex items-baseline gap-gutter-sm">
+                  <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">AAPL</h1>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">• Apple Inc. •</span>
+                  <span class="font-kpi text-kpi-md text-on-surface tabular-nums" data-design-text-token="kpi-md">$234.10</span>
+                  <span class="font-mono text-mono-sm text-bull tabular-nums" data-design-text-token="mono-sm">+1.18%</span>
+                </div>
+
+                <div class="flex items-center gap-gutter-md font-mono text-mono-xs text-on-surface-variant tabular-nums">
+                  <span>High <span class="text-on-surface" data-design-text-token="mono-xs">235.40</span></span>
+                  <span>Low <span class="text-on-surface" data-design-text-token="mono-xs">231.05</span></span>
+                  <span>Volume <span class="text-on-surface" data-design-text-token="mono-xs">42.84M</span></span>
+                  <span>VWAP <span class="text-primary" data-design-text-token="mono-xs">233.42</span></span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1" role="group" aria-label="Chart Timeframe">
+                <button type="button" data-tf="1D" class="tf-btn px-2 py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-xs">
+                  <span data-design-text-token="mono-xs">1D</span>
+                </button>
+                <button type="button" data-tf="1W" class="tf-btn px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-mono text-mono-xs">
+                  <span data-design-text-token="mono-xs">1W</span>
+                </button>
+                <button type="button" data-tf="1M" class="tf-btn px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-mono text-mono-xs">
+                  <span data-design-text-token="mono-xs">1M</span>
+                </button>
+                <button type="button" data-tf="3M" class="tf-btn px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-mono text-mono-xs">
+                  <span data-design-text-token="mono-xs">3M</span>
+                </button>
+                <button type="button" data-tf="1Y" class="tf-btn px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-mono text-mono-xs">
+                  <span data-design-text-token="mono-xs">1Y</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Candlestick + Volume Chart Area -->
+            <div class="flex-1 p-gutter-sm bg-canvas flex items-center justify-center min-h-0">
+              <svg id="aapl-candlestick-svg" viewBox="0 0 760 360" class="w-full h-full max-h-[420px] block" role="img" aria-label="AAPL Candlestick and Volume Chart">
+                <line x1="0" y1="45" x2="700" y2="45" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="105" x2="700" y2="105" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="165" x2="700" y2="165" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="225" x2="700" y2="225" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="280" x2="700" y2="280" stroke="#1F2937" stroke-width="1"></line>
+
+                <text x="708" y="49" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="11">235.50</text>
+                <text x="708" y="109" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="11">234.00</text>
+                <text x="708" y="169" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="11">232.50</text>
+                <text x="708" y="229" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="11">231.00</text>
+
+                <!-- Current Price Line & Tag -->
+                <rect x="704" y="92" width="54" height="18" rx="2" fill="#00C875"></rect>
+                <text x="709" y="105" fill="#07090D" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">234.10</text>
+                <line x1="0" y1="101" x2="704" y2="101" stroke="#00C875" stroke-width="1" stroke-dasharray="3 3"></line>
+
+                <g id="terminal-candles-layer"></g>
+                <g id="terminal-volume-layer"></g>
+
+                <text x="16" y="352" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">09:30</text>
+                <text x="150" y="352" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">11:00</text>
+                <text x="290" y="352" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">12:30</text>
+                <text x="430" y="352" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">14:00</text>
+                <text x="570" y="352" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">15:30</text>
+                <text x="665" y="352" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">16:00</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Lower 35%: Tabbed Order Blotter -->
+          <div class="bg-surface border border-border rounded-sm flex flex-col min-h-0" style="flex: 35 1 0%;">
+            <!-- Blotter Tabs -->
+            <div class="px-gutter-sm border-b border-border flex items-center gap-gutter-md bg-surface-elevated" role="tablist" aria-label="Order Blotter Tabs">
+              <button type="button" role="tab" aria-selected="true" data-blotter-tab="open" class="blotter-tab py-2 px-1 border-b-2 border-primary font-label text-label-md text-on-surface">
+                <span data-design-text-token="label-md">Open Orders (3)</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-blotter-tab="executed" class="blotter-tab py-2 px-1 border-b-2 border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span data-design-text-token="label-md">Executed Orders</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-blotter-tab="cancelled" class="blotter-tab py-2 px-1 border-b-2 border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span data-design-text-token="label-md">Cancelled Orders</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-blotter-tab="history" class="blotter-tab py-2 px-1 border-b-2 border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span data-design-text-token="label-md">Trade History</span>
+              </button>
+            </div>
+
+            <!-- Tab Panel: Open Orders (3) -->
+            <div id="blotter-open" class="blotter-panel flex-1 overflow-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border bg-surface">
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Order ID</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Time</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Symbol</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Side</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Type</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Qty</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Limit Price</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Status</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border font-mono text-mono-xs tabular-nums">
+                  <tr class="hover:bg-surface-elevated">
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-89421</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">14:41:12.04</span></td>
+                    <td class="px-3 py-1.5 text-on-surface"><span data-design-text-token="mono-xs">AAPL</span></td>
+                    <td class="px-3 py-1.5 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">250</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">$233.50</span></td>
+                    <td class="px-3 py-1.5 text-primary text-right"><span data-design-text-token="mono-xs">WORKING</span></td>
+                    <td class="px-3 py-1.5 text-right">
+                      <button type="button" class="px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-bear font-label text-label-xs transition-colors duration-state-change ease-state-change">
+                        <span data-design-text-token="label-xs">Cancel</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-elevated">
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-89418</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">14:36:49.88</span></td>
+                    <td class="px-3 py-1.5 text-on-surface"><span data-design-text-token="mono-xs">NVDA</span></td>
+                    <td class="px-3 py-1.5 text-bear"><span data-design-text-token="mono-xs">SELL</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">300</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">$139.80</span></td>
+                    <td class="px-3 py-1.5 text-primary text-right"><span data-design-text-token="mono-xs">WORKING</span></td>
+                    <td class="px-3 py-1.5 text-right">
+                      <button type="button" class="px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-bear font-label text-label-xs transition-colors duration-state-change ease-state-change">
+                        <span data-design-text-token="label-xs">Cancel</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-elevated">
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-89404</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">14:12:03.51</span></td>
+                    <td class="px-3 py-1.5 text-on-surface"><span data-design-text-token="mono-xs">MSFT</span></td>
+                    <td class="px-3 py-1.5 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">100</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">$435.00</span></td>
+                    <td class="px-3 py-1.5 text-primary text-right"><span data-design-text-token="mono-xs">PARTIAL (40%)</span></td>
+                    <td class="px-3 py-1.5 text-right">
+                      <button type="button" class="px-2 py-0.5 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-bear font-label text-label-xs transition-colors duration-state-change ease-state-change">
+                        <span data-design-text-token="label-xs">Cancel</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tab Panel: Executed Orders -->
+            <div id="blotter-executed" class="blotter-panel flex-1 overflow-auto hidden" hidden>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border bg-surface">
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Order ID</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Time</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Symbol</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Side</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Filled Qty</span></th>
+                    <th scope="col" class="px-3 py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Avg Price</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border font-mono text-mono-xs tabular-nums">
+                  <tr class="hover:bg-surface-elevated">
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-89390</span></td>
+                    <td class="px-3 py-1.5 text-on-surface-variant"><span data-design-text-token="mono-xs">13:51:19.88</span></td>
+                    <td class="px-3 py-1.5 text-on-surface"><span data-design-text-token="mono-xs">AAPL</span></td>
+                    <td class="px-3 py-1.5 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">200</span></td>
+                    <td class="px-3 py-1.5 text-on-surface text-right"><span data-design-text-token="mono-xs">$233.85</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tab Panel: Cancelled Orders -->
+            <div id="blotter-cancelled" class="blotter-panel flex-1 overflow-auto hidden" hidden>
+              <div class="p-gutter-md font-mono text-mono-xs text-on-surface-variant">
+                <span data-design-text-token="mono-xs">No cancelled orders in current session.</span>
+              </div>
+            </div>
+
+            <!-- Tab Panel: Trade History -->
+            <div id="blotter-history" class="blotter-panel flex-1 overflow-auto hidden" hidden>
+              <div class="p-gutter-md font-mono text-mono-xs text-on-surface-variant">
+                <span data-design-text-token="mono-xs">4 institutional fills settled today • Total volume $165,678.00</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Panel (300px): Institutional Order Entry Ticket -->
+        <aside aria-label="Order Entry Ticket" style="width: 300px;" class="shrink-0 bg-surface border border-border rounded-sm p-gutter-md flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between border-b border-border pb-gutter-sm">
+              <h2 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Order Entry</h2>
+              <span class="font-mono text-mono-xs text-primary" data-design-text-token="mono-xs">AAPL • NASDAQ</span>
+            </header>
+
+            <!-- Segmented BUY / SELL Toggle -->
+            <div class="grid grid-cols-2 gap-1 p-1 bg-canvas border border-border rounded-sm" role="group" aria-label="Order Side">
+              <button type="button" id="side-buy" class="py-1.5 rounded-sm bg-bull text-on-bull font-label text-label-md uppercase transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">BUY</span>
+              </button>
+              <button type="button" id="side-sell" class="py-1.5 rounded-sm bg-surface-elevated text-on-surface-variant hover:text-on-surface font-label text-label-md uppercase transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">SELL</span>
+              </button>
+            </div>
+
+            <!-- LIMIT / MARKET Tabs -->
+            <div class="grid grid-cols-2 border-b border-border" role="tablist" aria-label="Order Type">
+              <button type="button" role="tab" aria-selected="true" id="type-limit" class="py-1.5 border-b-2 border-primary font-label text-label-xs text-on-surface uppercase">
+                <span data-design-text-token="label-xs">LIMIT</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" id="type-market" class="py-1.5 border-b-2 border-transparent font-label text-label-xs text-on-surface-variant hover:text-on-surface uppercase">
+                <span data-design-text-token="label-xs">MARKET</span>
+              </button>
+            </div>
+
+            <!-- Limit Price Input -->
+            <div class="flex flex-col gap-1">
+              <label for="limit-price-input" class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Limit Price (USD)</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-2.5 font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">$</span>
+                <input id="limit-price-input" type="text" value="234.10" class="w-full h-8 pl-6 pr-2.5 rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+            </div>
+
+            <!-- Quantity Input + 25% 50% 75% 100% Quick Buttons -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="qty-input" class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Quantity (Shares)</label>
+                <span class="font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">Max: 1,127</span>
+              </div>
+              <input id="qty-input" type="text" value="100" class="w-full h-8 px-2.5 rounded-sm bg-surface-elevated border border-border font-mono text-mono-sm text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-pct="0.25" class="pct-btn py-1 rounded-sm bg-surface-elevated border border-border font-mono text-mono-xs text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="mono-xs">25%</span>
+                </button>
+                <button type="button" data-pct="0.5" class="pct-btn py-1 rounded-sm bg-surface-elevated border border-border font-mono text-mono-xs text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="mono-xs">50%</span>
+                </button>
+                <button type="button" data-pct="0.75" class="pct-btn py-1 rounded-sm bg-surface-elevated border border-border font-mono text-mono-xs text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="mono-xs">75%</span>
+                </button>
+                <button type="button" data-pct="1" class="pct-btn py-1 rounded-sm bg-surface-elevated border border-border font-mono text-mono-xs text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="mono-xs">100%</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pre-Trade Summary -->
+            <div class="p-gutter-sm bg-canvas border border-border rounded-sm flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-xs text-on-surface-variant" data-design-text-token="label-xs">Estimated Value</span>
+                <span id="est-value" class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">$23,410.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-xs text-on-surface-variant" data-design-text-token="label-xs">Est. Fee (2 bps)</span>
+                <span id="est-fee" class="font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">$4.68</span>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-border">
+                <span class="font-label text-label-xs text-on-surface-variant" data-design-text-token="label-xs">Available Balance</span>
+                <span class="font-mono text-mono-xs text-on-surface tabular-nums" data-design-text-token="mono-xs">$264,012.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Solid Green PLACE BUY ORDER Button -->
+          <div class="flex flex-col gap-gutter-sm">
+            <button id="place-order-btn" type="button" class="w-full py-2.5 rounded-sm bg-bull text-on-bull font-label text-label-md uppercase tracking-wide hover:opacity-90 focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span id="place-order-label" data-design-text-token="label-md">PLACE BUY ORDER</span>
+            </button>
+            <p class="font-mono text-mono-xs text-on-surface-variant text-center" data-design-text-token="mono-xs">SMART ORDER ROUTING • TIF: DAY</p>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Render AAPL Candlestick Chart + Volume Bars
+      var data = [
+        { o: 231.4, h: 232.1, l: 231.05, c: 231.95, v: 46 },
+        { o: 231.95, h: 232.4, l: 231.6, c: 231.7, v: 32 },
+        { o: 231.7, h: 232.6, l: 231.5, c: 232.45, v: 48 },
+        { o: 232.45, h: 233.1, l: 232.2, c: 232.9, v: 58 },
+        { o: 232.9, h: 233.2, l: 232.3, c: 232.5, v: 35 },
+        { o: 232.5, h: 233.5, l: 232.4, c: 233.35, v: 62 },
+        { o: 233.35, h: 233.9, l: 233.0, c: 233.7, v: 54 },
+        { o: 233.7, h: 234.1, l: 233.1, c: 233.25, v: 40 },
+        { o: 233.25, h: 234.4, l: 233.2, c: 234.2, v: 68 },
+        { o: 234.2, h: 234.8, l: 233.8, c: 233.95, v: 49 },
+        { o: 233.95, h: 235.1, l: 233.9, c: 234.85, v: 74 },
+        { o: 234.85, h: 235.4, l: 234.3, c: 234.45, v: 60 },
+        { o: 234.45, h: 234.9, l: 233.9, c: 234.1, v: 44 }
+      ];
+
+      var candlesLayer = document.getElementById('terminal-candles-layer');
+      var volumeLayer = document.getElementById('terminal-volume-layer');
+      if (candlesLayer && volumeLayer) {
+        var minP = 230.5;
+        var maxP = 235.8;
+        var topY = 24;
+        var botY = 264;
+        var volBot = 332;
+        var step = 680 / data.length;
+        var cw = Math.max(10, Math.min(22, step * 0.55));
+
+        function p2y(p) {
+          return botY - ((p - minP) / (maxP - minP)) * (botY - topY);
+        }
+
+        data.forEach(function (d, i) {
+          var cx = 14 + i * step + step / 2;
+          var isBull = d.c >= d.o;
+          var color = isBull ? '#00C875' : '#F23645';
+
+          var wick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          wick.setAttribute('x1', cx);
+          wick.setAttribute('y1', p2y(d.h));
+          wick.setAttribute('x2', cx);
+          wick.setAttribute('y2', p2y(d.l));
+          wick.setAttribute('stroke', color);
+          wick.setAttribute('stroke-width', '1.5');
+          candlesLayer.appendChild(wick);
+
+          var body = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          var yo = p2y(d.o);
+          var yc = p2y(d.c);
+          body.setAttribute('x', cx - cw / 2);
+          body.setAttribute('y', Math.min(yo, yc));
+          body.setAttribute('width', cw);
+          body.setAttribute('height', Math.max(2, Math.abs(yc - yo)));
+          body.setAttribute('fill', color);
+          body.setAttribute('rx', '1');
+          candlesLayer.appendChild(body);
+
+          var vh = (d.v / 80) * 42;
+          var vb = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          vb.setAttribute('x', cx - cw / 2);
+          vb.setAttribute('y', volBot - vh);
+          vb.setAttribute('width', cw);
+          vb.setAttribute('height', vh);
+          vb.setAttribute('fill', color);
+          vb.setAttribute('fill-opacity', '0.45');
+          volumeLayer.appendChild(vb);
+        });
+      }
+
+      // Blotter Tab Switching
+      var tabs = document.querySelectorAll('.blotter-tab');
+      var panels = document.querySelectorAll('.blotter-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-blotter-tab');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'blotter-tab py-2 px-1 border-b-2 border-transparent font-label text-label-md text-on-surface-variant hover:text-on-surface';
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'blotter-tab py-2 px-1 border-b-2 border-primary font-label text-label-md text-on-surface';
+
+          panels.forEach(function (p) {
+            if (p.id === 'blotter-' + target) {
+              p.removeAttribute('hidden');
+              p.classList.remove('hidden');
+            } else {
+              p.setAttribute('hidden', '');
+              p.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Order Entry Ticket Interactive State
+      var sideBuy = document.getElementById('side-buy');
+      var sideSell = document.getElementById('side-sell');
+      var placeBtn = document.getElementById('place-order-btn');
+      var placeLabel = document.getElementById('place-order-label');
+      var priceInput = document.getElementById('limit-price-input');
+      var qtyInput = document.getElementById('qty-input');
+      var estValue = document.getElementById('est-value');
+      var estFee = document.getElementById('est-fee');
+
+      function updateSummary() {
+        var p = parseFloat(priceInput.value) || 0;
+        var q = parseInt(qtyInput.value, 10) || 0;
+        var val = p * q;
+        var fee = val * 0.0002;
+        estValue.textContent = '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        estFee.textContent = '$' + fee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      if (sideBuy && sideSell && placeBtn && placeLabel) {
+        sideBuy.addEventListener('click', function () {
+          sideBuy.className = 'py-1.5 rounded-sm bg-bull text-on-bull font-label text-label-md uppercase transition-colors duration-state-change ease-state-change';
+          sideSell.className = 'py-1.5 rounded-sm bg-surface-elevated text-on-surface-variant hover:text-on-surface font-label text-label-md uppercase transition-colors duration-state-change ease-state-change';
+          placeBtn.className = 'w-full py-2.5 rounded-sm bg-bull text-on-bull font-label text-label-md uppercase tracking-wide hover:opacity-90 focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change';
+          placeLabel.textContent = 'PLACE BUY ORDER';
+        });
+        sideSell.addEventListener('click', function () {
+          sideSell.className = 'py-1.5 rounded-sm bg-bear text-on-bear font-label text-label-md uppercase transition-colors duration-state-change ease-state-change';
+          sideBuy.className = 'py-1.5 rounded-sm bg-surface-elevated text-on-surface-variant hover:text-on-surface font-label text-label-md uppercase transition-colors duration-state-change ease-state-change';
+          placeBtn.className = 'w-full py-2.5 rounded-sm bg-bear text-on-bear font-label text-label-md uppercase tracking-wide hover:opacity-90 focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change';
+          placeLabel.textContent = 'PLACE SELL ORDER';
+        });
+      }
+
+      document.querySelectorAll('.pct-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pct = parseFloat(btn.getAttribute('data-pct'));
+          qtyInput.value = Math.floor(1127 * pct);
+          updateSummary();
+        });
+      });
+
+      if (priceInput && qtyInput) {
+        priceInput.addEventListener('input', updateSummary);
+        qtyInput.addEventListener('input', updateSummary);
+      }
+    })();
+  </script>
+
+
+</body></html>

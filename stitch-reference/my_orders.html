@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX EXCHANGE — My Orders</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#07090D',
+        'on-canvas': '#DFE2EB',
+        'surface': '#0D1117',
+        'on-surface': '#DFE2EB',
+        'surface-elevated': '#151B24',
+        'on-surface-elevated': '#EEF0F9',
+        'on-surface-variant': '#8D9199',
+        'on-surface-muted': '#73777F',
+        'border': '#1F2937',
+        'border-subtle': '#2D3137',
+        'primary': '#00B8D9',
+        'on-primary': '#07090D',
+        'primary-container': '#003641',
+        'on-primary-container': '#48D7F9',
+        'bull': '#00C875',
+        'on-bull': '#07090D',
+        'bull-container': '#00210F',
+        'on-bull-container': '#3BE18B',
+        'bear': '#F23645',
+        'on-bear': '#07090D',
+        'bear-container': '#410007',
+        'on-bear-container': '#FF8887',
+        'amber': '#F59E0B',
+        'amber-container': '#2E1600',
+        'on-amber-container': '#FFB877',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '3px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '12px',
+      },
+      fontFamily: {
+        'kpi': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'kpi-md': ['16px', { lineHeight: '20px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-focus': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-focus': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-focus': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent 44px Top Bar (Shell Parity) -->
+    <header class="h-11 shrink-0 bg-surface border-b border-border px-gutter-md flex items-center justify-between gap-gutter-lg z-20">
+      <div class="flex items-center gap-gutter-md">
+        <a href="#overview" class="flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+            <rect x="1" y="1" width="18" height="18" rx="2" stroke="#00B8D9" stroke-width="1.5"></rect>
+            <path d="M5 14L9 6L12 11L15 6" stroke="#00C875" stroke-width="1.5" stroke-linecap="square"></path>
+          </svg>
+          <span class="font-headline text-title-sm tracking-wider text-on-surface uppercase" data-design-text-token="title-sm">APEX EXCHANGE</span>
+        </a>
+        <span class="h-4 w-px bg-border" aria-hidden="true"></span>
+        <span class="font-label text-label-xs text-on-surface-variant hidden xl:inline" data-design-text-token="label-xs">Precision Trading. Engineered Performance.</span>
+      </div>
+
+      <div class="flex-1 max-w-md">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full h-7 px-gutter-sm rounded-sm bg-surface-elevated border border-border flex items-center justify-between gap-gutter-sm text-on-surface-variant hover:border-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">search</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Search ticker, ISIN, or command...</span>
+          </span>
+          <kbd class="px-1.5 py-0.5 rounded-sm bg-canvas border border-border font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">⌘K</kbd>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <span data-component-id="badge-market-open" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-bull-container text-on-bull-container border border-bull/30 font-mono text-mono-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-bull" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs">MARKET OPEN • 1.8ms</span>
+        </span>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]">notifications</span>
+          <span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+        </button>
+
+        <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-border">
+          <div class="w-6 h-6 rounded-sm bg-primary-container border border-primary/40 flex items-center justify-center">
+            <span class="font-mono text-mono-xs text-on-primary-container" data-design-text-token="mono-xs">T4</span>
+          </div>
+          <span class="font-mono text-mono-xs text-on-surface" data-design-text-token="mono-xs">TRADER-04</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Shell: 200px Left Sidebar (My Orders Active) + Main Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Expanded 200px Left Sidebar -->
+      <aside style="width: 200px;" class="shrink-0 bg-surface border-r border-border flex flex-col justify-between py-gutter-md">
+        <nav aria-label="Primary Terminal Navigation" class="flex flex-col gap-0.5">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#markets" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">candlestick_chart</span>
+            <span data-design-text-token="label-md">Markets</span>
+          </a>
+          <a href="#trade" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_vert</span>
+            <span data-design-text-token="label-md">Trade</span>
+          </a>
+          <a href="#order-book" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-md">Order Book</span>
+          </a>
+          <a href="#my-orders" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-primary bg-surface-elevated text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">My Orders</span>
+          </a>
+          <a href="#trade-history" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md">Trade History</span>
+          </a>
+          <a href="#portfolio" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-md">Portfolio</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-md">Analytics</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+
+        <div class="px-gutter-md pt-gutter-md border-t border-border flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">DESK</span>
+            <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">EQ-INST-04</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">FEED</span>
+            <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">FIX 4.4 LIVE</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 min-w-0 p-gutter-md flex flex-col gap-gutter-md bg-canvas">
+
+        <!-- Top Toolbar: Status Filter Tabs + Symbol Search + Buy/Sell Filter + Cancel All Open -->
+        <section aria-label="Order Filters and Controls" class="bg-surface border border-border rounded-md px-gutter-md py-2.5 flex flex-wrap items-center justify-between gap-gutter-md">
+          <!-- Status Filter Tabs with Counts -->
+          <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Order Status Filter">
+            <button type="button" role="tab" aria-selected="true" data-status="ALL" class="status-tab px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">All (42)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-status="OPEN" class="status-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Open (3)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-status="PARTIALLY FILLED" class="status-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Partially Filled (2)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-status="FILLED" class="status-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Filled (31)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-status="CANCELLED" class="status-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Cancelled (6)</span>
+            </button>
+          </div>
+
+          <!-- Right Controls: Symbol Search, Buy/Sell Filter, Cancel All Open -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[15px] text-on-surface-variant absolute left-2 pointer-events-none" aria-hidden="true">search</span>
+              <input type="text" id="order-symbol-search" aria-label="Search symbol or order ID" placeholder="Symbol or Order ID..." class="w-48 h-7 pl-7 pr-2 rounded-sm bg-surface-elevated border border-border font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+
+            <select id="order-side-filter" aria-label="Filter by Buy or Sell side" class="h-7 pl-2.5 pr-7 rounded-sm bg-surface-elevated border border-border font-label text-label-md text-on-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <option value="ALL" selected>Side: All</option>
+              <option value="BUY">Side: BUY</option>
+              <option value="SELL">Side: SELL</option>
+            </select>
+
+            <button type="button" id="cancel-all-btn" class="h-7 px-3 rounded-sm bg-surface-elevated border border-bear/50 text-on-bear-container hover:bg-bear-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Cancel All Open</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Main Area: Full-Width High-Density Monospace Orders Table -->
+        <section aria-label="My Orders Blotter" class="flex-1 bg-surface border border-border rounded-md flex flex-col min-h-0">
+          <div class="w-full overflow-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-elevated">
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Order ID</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Stock Symbol</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Order Type</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Side</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Order Qty</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Executed Qty</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Remaining Qty</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Limit Price</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Status</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Timestamp</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Cancel</span></th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody" class="divide-y divide-border font-mono text-mono-xs tabular-nums">
+                <!-- Row 1: OPEN -->
+                <tr data-status="OPEN" data-side="BUY" data-symbol="AAPL" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904821</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">AAPL</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">250</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">250</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$233.50</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container border border-primary/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">OPEN</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 14:41:12.04</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" aria-label="Cancel order ORD-904821" class="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-on-bear-container transition-colors duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 2: OPEN -->
+                <tr data-status="OPEN" data-side="SELL" data-symbol="NVDA" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904819</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">NVDA</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-on-bear-container"><span data-design-text-token="mono-xs">SELL</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">400</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">400</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$139.80</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container border border-primary/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">OPEN</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 14:38:04.51</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" aria-label="Cancel order ORD-904819" class="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-on-bear-container transition-colors duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 3: PARTIALLY FILLED -->
+                <tr data-status="PARTIALLY FILLED" data-side="BUY" data-symbol="MSFT" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904812</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">MSFT</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">500</span></td>
+                  <td class="px-3 py-2 text-on-amber-container text-right"><span data-design-text-token="mono-xs">200</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">300</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$437.50</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-amber-container text-on-amber-container border border-amber/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">PARTIALLY FILLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 14:29:47.19</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" aria-label="Cancel order ORD-904812" class="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-on-bear-container transition-colors duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 4: OPEN -->
+                <tr data-status="OPEN" data-side="BUY" data-symbol="RELIANCE" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904808</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">RELIANCE</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">1,200</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">1,200</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">₹1,245.00</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container border border-primary/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">OPEN</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 14:21:03.72</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" aria-label="Cancel order ORD-904808" class="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-on-bear-container transition-colors duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 5: PARTIALLY FILLED -->
+                <tr data-status="PARTIALLY FILLED" data-side="SELL" data-symbol="TSLA" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904799</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">TSLA</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-on-bear-container"><span data-design-text-token="mono-xs">SELL</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">150</span></td>
+                  <td class="px-3 py-2 text-on-amber-container text-right"><span data-design-text-token="mono-xs">90</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">60</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$422.50</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-amber-container text-on-amber-container border border-amber/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">PARTIALLY FILLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 14:15:33.11</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" aria-label="Cancel order ORD-904799" class="inline-flex items-center justify-center w-6 h-6 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:border-bear hover:text-on-bear-container transition-colors duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 6: FILLED -->
+                <tr data-status="FILLED" data-side="BUY" data-symbol="NVDA" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904785</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">NVDA</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">MARKET</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">450</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-xs">450</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$138.20</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-bull-container text-on-bull-container border border-bull/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">FILLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 14:02:08.41</span></td>
+                  <td class="px-3 py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">—</span></td>
+                </tr>
+
+                <!-- Row 7: FILLED -->
+                <tr data-status="FILLED" data-side="SELL" data-symbol="MSFT" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904771</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">MSFT</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-on-bear-container"><span data-design-text-token="mono-xs">SELL</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">120</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-xs">120</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$438.90</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-bull-container text-on-bull-container border border-bull/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">FILLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 13:48:44.10</span></td>
+                  <td class="px-3 py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">—</span></td>
+                </tr>
+
+                <!-- Row 8: CANCELLED -->
+                <tr data-status="CANCELLED" data-side="BUY" data-symbol="GOOGL" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904760</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">GOOGL</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">300</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$192.00</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-elevated text-on-surface-variant border border-border-subtle font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">CANCELLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 13:22:15.92</span></td>
+                  <td class="px-3 py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">—</span></td>
+                </tr>
+
+                <!-- Row 9: FILLED -->
+                <tr data-status="FILLED" data-side="BUY" data-symbol="AAPL" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904744</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">AAPL</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">200</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-xs">200</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$233.85</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-bull-container text-on-bull-container border border-bull/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">FILLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 12:51:19.88</span></td>
+                  <td class="px-3 py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">—</span></td>
+                </tr>
+
+                <!-- Row 10: FILLED -->
+                <tr data-status="FILLED" data-side="BUY" data-symbol="HDFCBANK" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904729</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">HDFCBANK</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">MARKET</span></td>
+                  <td class="px-3 py-2 text-bull"><span data-design-text-token="mono-xs">BUY</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">800</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-xs">800</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">₹1,792.10</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-bull-container text-on-bull-container border border-bull/40 font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">FILLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 11:14:03.22</span></td>
+                  <td class="px-3 py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">—</span></td>
+                </tr>
+
+                <!-- Row 11: CANCELLED -->
+                <tr data-status="CANCELLED" data-side="SELL" data-symbol="AMZN" class="order-row hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">ORD-904711</span></td>
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-xs">AMZN</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">LIMIT</span></td>
+                  <td class="px-3 py-2 text-on-bear-container"><span data-design-text-token="mono-xs">SELL</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">180</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-xs">0</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-xs">$228.00</span></td>
+                  <td class="px-3 py-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-elevated text-on-surface-variant border border-border-subtle font-mono text-mono-xs uppercase">
+                      <span data-design-text-token="mono-xs">CANCELLED</span>
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-on-surface-variant"><span data-design-text-token="mono-xs">2026-12-24 10:42:55.64</span></td>
+                  <td class="px-3 py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">—</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="px-gutter-md py-2 border-t border-border bg-surface-elevated flex items-center justify-between font-mono text-mono-xs text-on-surface-variant">
+            <span data-design-text-token="mono-xs">SHOWING 11 OF 42 SESSION ORDERS • TRADER-04</span>
+            <span data-design-text-token="mono-xs">AUTO-REFRESH: 250ms</span>
+          </footer>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var activeStatus = 'ALL';
+      var searchInput = document.getElementById('order-symbol-search');
+      var sideSelect = document.getElementById('order-side-filter');
+      var rows = document.querySelectorAll('.order-row');
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toUpperCase();
+        var side = sideSelect.value;
+
+        rows.forEach(function (row) {
+          var rowStatus = row.getAttribute('data-status');
+          var rowSide = row.getAttribute('data-side');
+          var rowText = row.textContent.toUpperCase();
+
+          var matchStatus = activeStatus === 'ALL' || rowStatus === activeStatus;
+          var matchSide = side === 'ALL' || rowSide === side;
+          var matchQuery = !q || rowText.indexOf(q) !== -1;
+
+          if (matchStatus && matchSide && matchQuery) {
+            row.removeAttribute('hidden');
+            row.classList.remove('hidden');
+          } else {
+            row.setAttribute('hidden', '');
+            row.classList.add('hidden');
+          }
+        });
+      }
+
+      document.querySelectorAll('.status-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeStatus = tab.getAttribute('data-status');
+          document.querySelectorAll('.status-tab').forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'status-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change';
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'status-tab px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change';
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (sideSelect) sideSelect.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

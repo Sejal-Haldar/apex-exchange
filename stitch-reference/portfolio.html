@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX EXCHANGE — Portfolio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#07090D',
+        'on-canvas': '#DFE2EB',
+        'surface': '#0D1117',
+        'on-surface': '#DFE2EB',
+        'surface-elevated': '#151B24',
+        'on-surface-elevated': '#EEF0F9',
+        'on-surface-variant': '#8D9199',
+        'on-surface-muted': '#73777F',
+        'border': '#1F2937',
+        'border-subtle': '#2D3137',
+        'primary': '#00B8D9',
+        'on-primary': '#07090D',
+        'primary-container': '#003641',
+        'on-primary-container': '#48D7F9',
+        'bull': '#00C875',
+        'on-bull': '#07090D',
+        'bull-container': '#00210F',
+        'on-bull-container': '#3BE18B',
+        'bear': '#F23645',
+        'on-bear': '#07090D',
+        'bear-container': '#410007',
+        'on-bear-container': '#FF8887',
+        'amber': '#F59E0B',
+        'amber-container': '#2E1600',
+        'on-amber-container': '#FFB877',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '3px',
+        'md': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '12px',
+      },
+      fontFamily: {
+        'kpi': ['"JetBrains Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'kpi-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'kpi-md': ['16px', { lineHeight: '20px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['12px', { lineHeight: '12px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-xs': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-focus': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-focus': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-focus': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-canvas text-on-canvas font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col bg-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent 44px Top Bar (Shell Parity) -->
+    <header class="h-11 shrink-0 bg-surface border-b border-border px-gutter-md flex items-center justify-between gap-gutter-lg z-20">
+      <div class="flex items-center gap-gutter-md">
+        <a href="#overview" class="flex items-center gap-gutter-sm text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" class="shrink-0">
+            <rect x="1" y="1" width="18" height="18" rx="2" stroke="#00B8D9" stroke-width="1.5"></rect>
+            <path d="M5 14L9 6L12 11L15 6" stroke="#00C875" stroke-width="1.5" stroke-linecap="square"></path>
+          </svg>
+          <span class="font-headline text-title-sm tracking-wider text-on-surface uppercase" data-design-text-token="title-sm">APEX EXCHANGE</span>
+        </a>
+        <span class="h-4 w-px bg-border" aria-hidden="true"></span>
+        <span class="font-label text-label-xs text-on-surface-variant hidden xl:inline" data-design-text-token="label-xs">Precision Trading. Engineered Performance.</span>
+      </div>
+
+      <div class="flex-1 max-w-md">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full h-7 px-gutter-sm rounded-sm bg-surface-elevated border border-border flex items-center justify-between gap-gutter-sm text-on-surface-variant hover:border-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">search</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Search ticker, ISIN, or command...</span>
+          </span>
+          <kbd class="px-1.5 py-0.5 rounded-sm bg-canvas border border-border font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">⌘K</kbd>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <span data-component-id="badge-market-open" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-bull-container text-on-bull-container border border-bull/30 font-mono text-mono-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-bull" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs">MARKET OPEN • 1.8ms</span>
+        </span>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]">notifications</span>
+          <span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+        </button>
+
+        <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-border">
+          <div class="w-6 h-6 rounded-sm bg-primary-container border border-primary/40 flex items-center justify-center">
+            <span class="font-mono text-mono-xs text-on-primary-container" data-design-text-token="mono-xs">T4</span>
+          </div>
+          <span class="font-mono text-mono-xs text-on-surface" data-design-text-token="mono-xs">TRADER-04</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Shell: 200px Left Sidebar (Portfolio Active) + Main Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Expanded 200px Left Sidebar -->
+      <aside style="width: 200px;" class="shrink-0 bg-surface border-r border-border flex flex-col justify-between py-gutter-md">
+        <nav aria-label="Primary Terminal Navigation" class="flex flex-col gap-0.5">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#markets" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">candlestick_chart</span>
+            <span data-design-text-token="label-md">Markets</span>
+          </a>
+          <a href="#trade" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_vert</span>
+            <span data-design-text-token="label-md">Trade</span>
+          </a>
+          <a href="#order-book" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-md">Order Book</span>
+          </a>
+          <a href="#my-orders" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">My Orders</span>
+          </a>
+          <a href="#trade-history" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md">Trade History</span>
+          </a>
+          <a href="#portfolio" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-primary bg-surface-elevated text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">account_balance_wallet</span>
+            <span data-design-text-token="label-md">Portfolio</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-md">Analytics</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-2 border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+
+        <div class="px-gutter-md pt-gutter-md border-t border-border flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">DESK</span>
+            <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">EQ-INST-04</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">FEED</span>
+            <span class="font-mono text-mono-xs text-bull" data-design-text-token="mono-xs">FIX 4.4 LIVE</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace (12px-gap tight grid) -->
+      <main class="flex-1 min-w-0 p-gutter-md flex flex-col gap-gutter-md bg-canvas">
+
+        <!-- Row 1: 4 Portfolio KPI Cards -->
+        <section aria-label="Portfolio KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-1">
+            <h2 class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Total Portfolio Value</h2>
+            <p class="font-kpi text-kpi-lg text-on-surface tabular-nums" data-design-text-token="kpi-lg">$1,482,465.00</p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-1">
+            <h2 class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Available Cash</h2>
+            <p class="font-kpi text-kpi-lg text-on-surface tabular-nums" data-design-text-token="kpi-lg">$264,012.00</p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-1">
+            <h2 class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Invested Value</h2>
+            <p class="font-kpi text-kpi-lg text-on-surface tabular-nums" data-design-text-token="kpi-lg">$1,218,453.00</p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-1">
+            <h2 class="font-label text-label-xs text-on-surface-variant uppercase" data-design-text-token="label-xs">Overall Returns</h2>
+            <div class="flex items-baseline gap-gutter-sm flex-wrap">
+              <p class="font-kpi text-kpi-lg text-bull tabular-nums" data-design-text-token="kpi-lg">+$194,210.40</p>
+              <span class="font-mono text-mono-sm text-bull tabular-nums" data-design-text-token="mono-sm">(+18.96%)</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Row 2: 50%/50% Split — Performance & P&L Chart + Asset Allocation -->
+        <section aria-label="Performance and Asset Allocation" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+
+          <!-- Left Panel (50%): Portfolio Performance & P&L Analysis -->
+          <article class="bg-surface border border-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Portfolio Performance &amp; P&amp;L Analysis</h2>
+                <span class="font-mono text-mono-xs text-on-surface-variant tabular-nums" data-design-text-token="mono-xs">YTD SHARPE: 2.14 • MAX DD: -4.12%</span>
+              </div>
+
+              <!-- Toggle: Equity Curve / Daily P&L Bars -->
+              <div class="flex items-center gap-1" role="tablist" aria-label="Chart Mode">
+                <button type="button" role="tab" aria-selected="true" data-chart="equity" class="perf-tab px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-xs">Equity Curve</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-chart="pnl" class="perf-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-xs">Daily P&amp;L Bars</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Cyan Equity Curve View -->
+            <div id="chart-equity" class="perf-panel bg-canvas border border-border rounded-sm p-gutter-sm">
+              <svg viewBox="0 0 540 210" class="w-full h-auto block" role="img" aria-label="Portfolio Cyan Equity Curve">
+                <line x1="0" y1="30" x2="480" y2="30" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="75" x2="480" y2="75" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="120" x2="480" y2="120" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="165" x2="480" y2="165" stroke="#1F2937" stroke-width="1"></line>
+
+                <text x="488" y="34" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">$1.50M</text>
+                <text x="488" y="79" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">$1.40M</text>
+                <text x="488" y="124" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">$1.30M</text>
+                <text x="488" y="169" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">$1.20M</text>
+
+                <!-- Cyan Equity Curve (No gradients) -->
+                <polyline points="10,162 48,154 86,158 124,142 162,135 200,140 238,118 276,105 314,112 352,88 390,74 428,60 472,38" fill="none" stroke="#00B8D9" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"></polyline>
+                <circle cx="472" cy="38" r="3.5" fill="#00B8D9"></circle>
+
+                <text x="10" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">JAN</text>
+                <text x="95" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">MAR</text>
+                <text x="180" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">MAY</text>
+                <text x="265" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">JUL</text>
+                <text x="350" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">SEP</text>
+                <text x="440" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">DEC</text>
+              </svg>
+            </div>
+
+            <!-- Green/Red Daily P&L Bars View -->
+            <div id="chart-pnl" class="perf-panel bg-canvas border border-border rounded-sm p-gutter-sm hidden" hidden>
+              <svg viewBox="0 0 540 210" class="w-full h-auto block" role="img" aria-label="Daily P&amp;L Bars">
+                <line x1="0" y1="35" x2="480" y2="35" stroke="#1F2937" stroke-width="1"></line>
+                <line x1="0" y1="105" x2="480" y2="105" stroke="#2D3137" stroke-width="1"></line>
+                <line x1="0" y1="175" x2="480" y2="175" stroke="#1F2937" stroke-width="1"></line>
+
+                <text x="488" y="39" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">+$25K</text>
+                <text x="488" y="109" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">$0</text>
+                <text x="488" y="179" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">-$25K</text>
+
+                <!-- Daily P&L Bars -->
+                <rect x="18" y="72" width="18" height="33" fill="#00C875" rx="1"></rect>
+                <rect x="48" y="105" width="18" height="18" fill="#F23645" rx="1"></rect>
+                <rect x="78" y="58" width="18" height="47" fill="#00C875" rx="1"></rect>
+                <rect x="108" y="84" width="18" height="21" fill="#00C875" rx="1"></rect>
+                <rect x="138" y="105" width="18" height="26" fill="#F23645" rx="1"></rect>
+                <rect x="168" y="64" width="18" height="41" fill="#00C875" rx="1"></rect>
+                <rect x="198" y="49" width="18" height="56" fill="#00C875" rx="1"></rect>
+                <rect x="228" y="105" width="18" height="14" fill="#F23645" rx="1"></rect>
+                <rect x="258" y="76" width="18" height="29" fill="#00C875" rx="1"></rect>
+                <rect x="288" y="54" width="18" height="51" fill="#00C875" rx="1"></rect>
+                <rect x="318" y="105" width="18" height="22" fill="#F23645" rx="1"></rect>
+                <rect x="348" y="68" width="18" height="37" fill="#00C875" rx="1"></rect>
+                <rect x="378" y="80" width="18" height="25" fill="#00C875" rx="1"></rect>
+                <rect x="408" y="44" width="18" height="61" fill="#00C875" rx="1"></rect>
+                <rect x="438" y="52" width="18" height="53" fill="#00C875" rx="1"></rect>
+
+                <text x="18" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">T-14D</text>
+                <text x="220" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">T-7D</text>
+                <text x="424" y="196" fill="#8D9199" font-family="JetBrains Mono, monospace" font-size="10">TODAY</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Right Panel (50%): Asset Allocation Hollow Donut + Tabular Breakdown -->
+          <article class="bg-surface border border-border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between border-b border-border pb-gutter-sm">
+              <h2 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Asset Allocation</h2>
+              <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">TOP HOLDINGS BY WEIGHT %</span>
+            </header>
+
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-[180px_1fr] items-center gap-gutter-lg">
+              <!-- Hollow Donut Chart -->
+              <div class="flex items-center justify-center">
+                <svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Asset Allocation Hollow Donut Chart">
+                  <!-- Circumference = 2 * pi * 60 = 376.99 -->
+                  <circle cx="84" cy="84" r="60" fill="none" stroke="#1F2937" stroke-width="18"></circle>
+                  <!-- NVDA 28.4% -> 107.07 -->
+                  <circle cx="84" cy="84" r="60" fill="none" stroke="#00B8D9" stroke-width="18" stroke-dasharray="107.07 269.92" stroke-dashoffset="0" transform="rotate(-90 84 84)"></circle>
+                  <!-- AAPL 22.1% -> 83.31 -->
+                  <circle cx="84" cy="84" r="60" fill="none" stroke="#00C875" stroke-width="18" stroke-dasharray="83.31 293.68" stroke-dashoffset="-107.07" transform="rotate(-90 84 84)"></circle>
+                  <!-- MSFT 18.6% -> 70.12 -->
+                  <circle cx="84" cy="84" r="60" fill="none" stroke="#48D7F9" stroke-width="18" stroke-dasharray="70.12 306.87" stroke-dashoffset="-190.38" transform="rotate(-90 84 84)"></circle>
+                  <!-- RELIANCE 13.1% -> 49.39 -->
+                  <circle cx="84" cy="84" r="60" fill="none" stroke="#3BE18B" stroke-width="18" stroke-dasharray="49.39 327.60" stroke-dashoffset="-260.50" transform="rotate(-90 84 84)"></circle>
+                  <!-- CASH 17.8% -> 67.10 -->
+                  <circle cx="84" cy="84" r="60" fill="none" stroke="#8D9199" stroke-width="18" stroke-dasharray="67.10 309.89" stroke-dashoffset="-309.89" transform="rotate(-90 84 84)"></circle>
+
+                  <text x="84" y="80" text-anchor="middle" fill="#8D9199" font-family="Inter, sans-serif" font-size="10" font-weight="600">EQUITY / CASH</text>
+                  <text x="84" y="96" text-anchor="middle" fill="#DFE2EB" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600">82.2% / 17.8%</text>
+                </svg>
+              </div>
+
+              <!-- Tabular Breakdown -->
+              <div class="w-full overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-border">
+                      <th scope="col" class="py-1.5 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Asset</span></th>
+                      <th scope="col" class="py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Value</span></th>
+                      <th scope="col" class="py-1.5 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Weight</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-border font-mono text-mono-xs tabular-nums">
+                    <tr>
+                      <td class="py-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-primary shrink-0" aria-hidden="true"></span>
+                        <span class="text-on-surface" data-design-text-token="mono-xs">NVDA</span>
+                      </td>
+                      <td class="py-2 text-right text-on-surface"><span data-design-text-token="mono-xs">$421,020.00</span></td>
+                      <td class="py-2 text-right text-primary"><span data-design-text-token="mono-xs">28.4%</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-bull shrink-0" aria-hidden="true"></span>
+                        <span class="text-on-surface" data-design-text-token="mono-xs">AAPL</span>
+                      </td>
+                      <td class="py-2 text-right text-on-surface"><span data-design-text-token="mono-xs">$327,625.00</span></td>
+                      <td class="py-2 text-right text-bull"><span data-design-text-token="mono-xs">22.1%</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-on-primary-container shrink-0" aria-hidden="true"></span>
+                        <span class="text-on-surface" data-design-text-token="mono-xs">MSFT</span>
+                      </td>
+                      <td class="py-2 text-right text-on-surface"><span data-design-text-token="mono-xs">$275,738.00</span></td>
+                      <td class="py-2 text-right text-on-surface"><span data-design-text-token="mono-xs">18.6%</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-on-bull-container shrink-0" aria-hidden="true"></span>
+                        <span class="text-on-surface" data-design-text-token="mono-xs">RELIANCE</span>
+                      </td>
+                      <td class="py-2 text-right text-on-surface"><span data-design-text-token="mono-xs">$194,070.00</span></td>
+                      <td class="py-2 text-right text-on-surface"><span data-design-text-token="mono-xs">13.1%</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-on-surface-variant shrink-0" aria-hidden="true"></span>
+                        <span class="text-on-surface-variant" data-design-text-token="mono-xs">CASH</span>
+                      </td>
+                      <td class="py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">$264,012.00</span></td>
+                      <td class="py-2 text-right text-on-surface-variant"><span data-design-text-token="mono-xs">17.8%</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Row 3: Full-Width Holdings Table -->
+        <section aria-label="Portfolio Holdings" class="bg-surface border border-border rounded-md flex flex-col">
+          <header class="px-3 py-2.5 border-b border-border flex items-center justify-between">
+            <h2 class="font-headline text-title-sm text-on-surface" data-design-text-token="title-sm">Active Holdings</h2>
+            <span class="font-mono text-mono-xs text-on-surface-variant" data-design-text-token="mono-xs">4 POSITIONS • MARK-TO-MARKET LIVE</span>
+          </header>
+
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border bg-surface-elevated">
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase"><span data-design-text-token="label-xs">Symbol</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Qty</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Avg Cost</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Current Price</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Market Value</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Day P&amp;L</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Unrealized P&amp;L</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Allocation %</span></th>
+                  <th scope="col" class="px-3 py-2 font-label text-label-xs text-on-surface-variant uppercase text-right"><span data-design-text-token="label-xs">Action</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-mono text-mono-sm tabular-nums">
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-primary"><span data-design-text-token="mono-sm">NVDA</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">3,041</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-sm">$112.40</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$138.45</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$421,020.00</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$8,818.90</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$79,218.05</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">28.4%</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-primary hover:border-primary font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change">
+                      <span data-design-text-token="label-xs">Trade</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-sm">AAPL</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">1,400</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-sm">$198.60</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$234.10</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$327,625.00</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$3,822.00</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$49,700.00</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">22.1%</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-primary hover:border-primary font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change">
+                      <span data-design-text-token="label-xs">Trade</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-sm">MSFT</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">629</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-sm">$382.15</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$438.12</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$275,738.00</span></td>
+                  <td class="px-3 py-2 text-on-bear-container text-right"><span data-design-text-token="mono-sm">-$1,371.22</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$35,205.13</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">18.6%</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-primary hover:border-primary font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change">
+                      <span data-design-text-token="label-xs">Trade</span>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-elevated transition-colors duration-state-change ease-state-change">
+                  <td class="px-3 py-2 text-on-surface"><span data-design-text-token="mono-sm">RELIANCE</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">13,050</span></td>
+                  <td class="px-3 py-2 text-on-surface-variant text-right"><span data-design-text-token="mono-sm">₹1,092.00</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">₹1,248.60</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">$194,070.00</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$2,210.40</span></td>
+                  <td class="px-3 py-2 text-bull text-right"><span data-design-text-token="mono-sm">+$30,087.22</span></td>
+                  <td class="px-3 py-2 text-on-surface text-right"><span data-design-text-token="mono-sm">13.1%</span></td>
+                  <td class="px-3 py-2 text-right">
+                    <button type="button" class="px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-primary hover:border-primary font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change">
+                      <span data-design-text-token="label-xs">Trade</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.perf-tab');
+      var panels = document.querySelectorAll('.perf-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-chart');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'perf-tab px-2.5 py-1 rounded-sm bg-surface-elevated border border-border text-on-surface-variant hover:text-on-surface font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change';
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'perf-tab px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-xs uppercase transition-colors duration-state-change ease-state-change';
+
+          panels.forEach(function (p) {
+            if (p.id === 'chart-' + target) {
+              p.removeAttribute('hidden');
+              p.classList.remove('hidden');
+            } else {
+              p.setAttribute('hidden', '');
+              p.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
